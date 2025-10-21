@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Decent Global Academy</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#111;color:white;}
+/* Login Screen */
+#loginScreen{width:100%;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(135deg,#6a11cb,#2575fc);animation:gradientBG 10s ease infinite;text-align:center;}
+@keyframes gradientBG{0%{background:linear-gradient(135deg,#6a11cb,#2575fc);}50%{background:linear-gradient(135deg,#fc5c7d,#6a82fb);}100%{background:linear-gradient(135deg,#6a11cb,#2575fc);}}
+#loginScreen h1{font-size:36px;font-weight:bold;margin-bottom:40px;text-shadow:2px 2px 10px #000;}
+input{padding:12px 15px;margin:10px;border:none;border-radius:10px;width:220px;}
+button{padding:12px 25px;margin:15px;border:none;border-radius:12px;cursor:pointer;background:linear-gradient(45deg,#ff416c,#ff4b2b);color:white;font-weight:bold;font-size:16px;transition:0.3s;}
+button:hover{transform:scale(1.05);}
+
+/* Dashboard */
+.cardsContainer{display:flex;flex-wrap:wrap;justify-content:center;margin-top:30px;}
+.card{width:180px;height:120px;background:linear-gradient(135deg,#11998e,#38ef7d);margin:15px;border-radius:15px;display:flex;justify-content:center;align-items:center;font-weight:bold;font-size:14px;text-align:center;cursor:pointer;color:white;box-shadow:0 0 20px rgba(0,0,0,0.4);transition:0.4s;}
+.card:hover{transform:scale(1.1) rotate(3deg);box-shadow:0 0 30px rgba(255,255,255,0.5);}
+.moduleSection{width:100%;min-height:100vh;background:#111;color:white;display:none;flex-direction:column;align-items:center;overflow:auto;padding:20px;}
+.backBtn{align-self:flex-start;margin:10px;padding:8px 15px;border:none;border-radius:10px;cursor:pointer;background:linear-gradient(45deg,#ff416c,#ff4b2b);color:white;}
+table{border-collapse:collapse;width:100%;margin-top:20px;}
+td,th{border:1px solid #fff;padding:5px;text-align:center;}
+td[contenteditable="true"]{background:#222;}
+textarea{width:80%;padding:10px;margin:10px;border-radius:10px;background:#222;color:white;border:none;resize:none;max-height:300px;overflow:auto;}
+
+/* Gallery */
+.galleryImages{display:flex;flex-wrap:wrap;justify-content:center;}
+.galleryImages img{width:150px;height:100px;margin:10px;border-radius:10px;object-fit:cover;cursor:pointer;transition:0.3s;}
+.galleryImages img:hover{transform:scale(1.1);}
+#imgPopup{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);display:none;justify-content:center;align-items:center;z-index:1000;}
+#imgPopup img{max-width:90%;max-height:90%;border-radius:10px;}
+#imgPopup span{position:absolute;top:20px;right:30px;font-size:40px;cursor:pointer;color:white;font-weight:bold;}
+
+/* Scrollable cards for notices/admission/about/ambitions */
+.scrollCard{background:#222;border-radius:15px;padding:15px;margin:15px;width:80%;max-width:800px;overflow:auto;box-shadow:0 0 20px rgba(0,0,0,0.5);}
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="loginScreen">
+<h1>DECENT GLOBAL ACADEMY</h1>
+<input type="email" id="adminEmail" placeholder="Admin Email"><br>
+<input type="password" id="adminPass" placeholder="Password"><br>
+<button id="loginBtn">ADMIN LOGIN</button>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard" style="display:none;">
+<h1 style="text-align:center;">Dashboard</h1>
+<div class="cardsContainer">
+  <div class="card" data-section="attendance">CLASS ATTENDANCE</div>
+  <div class="card" data-section="results">RESULT ANALYSIS</div>
+  <div class="card" data-section="notices">NOTICES</div>
+  <div class="card" data-section="gallery">GALLERY</div>
+  <div class="card" data-section="admission">ADMISSION</div>
+  <div class="card" data-section="ambitions">AMBITION BOARD</div>
+  <div class="card" data-section="about">ABOUT US</div>
+</div>
+</div>
+
+<!-- Attendance Module -->
+<div class="moduleSection" id="attendanceModule">
+<button class="backBtn">← Back to Dashboard</button>
+<h2>Class Attendance</h2>
+<p>Select Class & Section</p>
+<select id="attClass">
+<option value="1">Class 1</option><option value="2">Class 2</option><option value="3">Class 3</option>
+<option value="4">Class 4</option><option value="5">Class 5</option><option value="6">Class 6</option>
+<option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option>
+</select>
+<select id="attSection"><option>A</option><option>B</option><option>C</option></select>
+<button id="addStudent">Add Student</button>
+<button id="loadAttendance">Load Attendance</button>
+<button id="saveAttendance">Save Attendance</button>
+<div id="attendanceGrid"></div>
+</div>
+
+<!-- Result Analysis -->
+<div class="moduleSection" id="resultsModule">
+<button class="backBtn">← Back to Dashboard</button>
+<h2>Result Analysis</h2>
+<p>Select Class & Section</p>
+<select id="resClass">
+<option value="1">Class 1</option><option value="2">Class 2</option><option value="3">Class 3</option>
+<option value="4">Class 4</option><option value="5">Class 5</option><option value="6">Class 6</option>
+<option value="7">Class 7</option><option value="8">Class 8</option>
+<option value="9">Class 9</option><option value="10">Class 10</option>
+</select>
+<select id="resSection"><option>A</option><option>B</option><option>C</option></select>
+<button id="loadResults">Load Students</button>
+<button id="saveResults">Save Results</button>
+<button id="printResults">🖨️ Print Marks</button>
+<div id="resultsGrid"></div>
+</div>
+
+<!-- Notices Module -->
+<div class="moduleSection" id="noticesModule">
+<button class="backBtn">← Back to Dashboard</button>
+<h2>School Notices</h2>
+<div class="scrollCard"><textarea id="noticesText" placeholder="Enter all notices here..."></textarea></div>
+<button id="saveNotices">Save Notices</button>
+</div>
+
+<!-- Gallery Module -->
+<div class="moduleSection" id="galleryModule">
+<button class="backBtn">← Back to Dashboard</button>
+<h2>Photo Gallery</h2>
+<input type="file" id="galleryUpload" multiple accept="image/*"><br>
+<div class="galleryImages" id="galleryContainer"></div>
+</div>
+<div id="imgPopup"><span id="closePopup">&times;</span><img src=""></div>
+
+<!-- Admission Module -->
+<div class="moduleSection" id="admissionModule">
+<button class="backBtn">← Back to Dashboard</button>
+<h2>Admission Procedure</h2>
+<div class="scrollCard"><textarea id="admissionText" placeholder="Enter admission details, fees, documents required..."></textarea></div>
+<button id="saveAdmission">Save Admission Info</button>
+</div>
+
+<!-- Ambitions Module -->
+<div class="moduleSection" id="ambitionsModule">
+<button class="backBtn">← Back to Dashboard</button>
+<h2>Ambition Board</h2>
+<div class="scrollCard"><textarea id="ambitionsText" placeholder="Enter student/teacher ambitions or school goals..."></textarea></div>
+<button id="saveAmbitions">Save Ambitions</button>
+</div>
+
+<!-- About Us Module -->
+<div class="moduleSection" id="aboutModule">
+<button class="backBtn">← Back to Dashboard</button>
+<h2>About Us</h2>
+<div class="scrollCard"><textarea id="aboutText" placeholder="Write about school history, mission, vision..."></textarea></div>
+<button id="saveAbout">Save About Info</button>
+</div>
+
+<script>
+// ===== Login =====
+let adminData=JSON.parse(localStorage.getItem('adminData')||'{}');
+document.getElementById('loginBtn').onclick=()=>{
+  let email=document.getElementById('adminEmail').value.trim();
+  let pass=document.getElementById('adminPass').value.trim();
+  if(!email||!pass) return alert('Enter email & password');
+  if(!adminData[email]){if(confirm('First login? Save password?')) adminData[email]=pass;}
+  if(adminData[email]!==pass) return alert('Invalid credentials');
+  localStorage.setItem('adminData',JSON.stringify(adminData));
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+};
+
+// ===== Dashboard Navigation =====
+document.querySelectorAll('.card').forEach(card=>{
+  card.onclick=()=>{
+    document.getElementById('dashboard').style.display='none';
+    document.getElementById(card.dataset.section+'Module').style.display='flex';
+    // Load saved data
+    if(card.dataset.section==='notices') document.getElementById('noticesText').value=localStorage.getItem('notices')||'';
+    if(card.dataset.section==='admission') document.getElementById('admissionText').value=localStorage.getItem('admission')||'';
+    if(card.dataset.section==='ambitions') document.getElementById('ambitionsText').value=localStorage.getItem('ambitions')||'';
+    if(card.dataset.section==='about') document.getElementById('aboutText').value=localStorage.getItem('about')||'';
+    if(card.dataset.section==='gallery'){
+      let gallery=JSON.parse(localStorage.getItem('gallery')||'[]');
+      let cont=document.getElementById('galleryContainer'); cont.innerHTML='';
+      gallery.forEach(src=>{let img=document.createElement('img'); img.src=src; cont.appendChild(img);});
+    }
+  };
+});
+
+// ===== Back Buttons =====
+document.querySelectorAll('.backBtn').forEach(btn=>{
+  btn.onclick=()=>{
+    btn.closest('.moduleSection').style.display='none';
+    document.getElementById('dashboard').style.display='block';
+  };
+});
+
+// ===== Notices / Admission / Ambitions / About =====
+document.getElementById('saveNotices').onclick=()=>{ localStorage.setItem('notices',document.getElementById('noticesText').value); alert('Notices saved'); };
+document.getElementById('saveAdmission').onclick=()=>{ localStorage.setItem('admission',document.getElementById('admissionText').value); alert('Admission info saved'); };
+document.getElementById('saveAmbitions').onclick=()=>{ localStorage.setItem('ambitions',document.getElementById('ambitionsText').value); alert('Ambitions saved'); };
+document.getElementById('saveAbout').onclick=()=>{ localStorage.setItem('about',document.getElementById('aboutText').value); alert('About info saved'); };
+
+// ===== Gallery =====
+document.getElementById('galleryUpload').onchange=function(e){
+  let files=e.target.files; if(!files.length)return;
+  let gallery=JSON.parse(localStorage.getItem('gallery')||'[]');
+  Array.from(files).forEach(f=>{
+    let reader=new FileReader();
+    reader.onload=()=>{
+      gallery.push(reader.result);
+      localStorage.setItem('gallery',JSON.stringify(gallery));
+      let img=document.createElement('img'); img.src=reader.result; document.getElementById('galleryContainer').appendChild(img);
+    };
+    reader.readAsDataURL(f);
+  });
+};
+document.getElementById('galleryContainer').onclick=function(e){
+  if(e.target.tagName==='IMG'){
+    document.querySelector('#imgPopup img').src=e.target.src;
+    document.getElementById('imgPopup').style.display='flex';
+  }
+};
+document.getElementById('closePopup').onclick=function(){ document.getElementById('imgPopup').style.display='none'; };
+
+// ===== Attendance & Results =====
+let attendanceData=JSON.parse(localStorage.getItem('attendanceData')||'{}');
+let months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// Attendance, add student, save attendance code (same as before)
+document.getElementById('loadAttendance').onclick=()=>{
+  let cls=document.getElementById('attClass').value; let sec=document.getElementById('attSection').value;
+  if(!attendanceData[cls]) attendanceData[cls]={};
+  if(!attendanceData[cls][sec]) attendanceData[cls][sec]={};
+  let grid=document.getElementById('attendanceGrid'); grid.innerHTML='';
+  let table=document.createElement('table'); let head=table.createTHead().insertRow();
+  head.innerHTML='<th>Roll</th><th>Name</th>'+months.map(m=>`<th>${m}</th>`).join('')+'<th>Total</th>';
+  let body=table.createTBody();
+  let students=Object.keys(attendanceData[cls][sec]).filter(k=>k.includes('_name'));
+  if(students.length===0){for(let i=1;i<=5;i++)attendanceData[cls][sec]['S'+i+'_name']=''; students=Object.keys(attendanceData[cls][sec]).filter(k=>k.includes('_name'));}
+  students.forEach((s,i)=>{
+    let r=body.insertRow(); r.insertCell().innerText=i+1;
+    let n=r.insertCell(); n.contentEditable=true; n.innerText=attendanceData[cls][sec][s]||'';
+    months.forEach(m=>{let c=r.insertCell(); c.contentEditable=true; c.innerText=attendanceData[cls][sec]['S'+(i+1)+'_'+m]||'';});
+    r.insertCell().innerText='';
+  });
+  grid.appendChild(table);
+};
+document.getElementById('addStudent').onclick=()=>{
+  let t=document.querySelector('#attendanceGrid table'); if(!t)return alert('Load first');
+  let b=t.tBodies[0]; let r=b.insertRow(); let i=b.rows.length;
+  r.insertCell().innerText=i; let n=r.insertCell(); n.contentEditable=true; n.innerText='';
+  months.forEach(m=>{let c=r.insertCell(); c.contentEditable=true; c.innerText='';});
+  r.insertCell().innerText='';
+};
+document.getElementById('saveAttendance').onclick=()=>{
+  let cls=document.getElementById('attClass').value; let sec=document.getElementById('attSection').value;
+  let t=document.querySelector('#attendanceGrid table'); if(!t)return alert('Nothing to save');
+  let b=t.tBodies[0]; if(!attendanceData[cls][sec]) attendanceData[cls][sec]={};
+  for(let i=0;i<b.rows.length;i++){
+    let tr=b.rows[i]; attendanceData[cls][sec]['S'+(i+1)+'_name']=tr.cells[1].innerText;
+    months.forEach((m,j)=>attendanceData[cls][sec]['S'+(i+1)+'_'+m]=tr.cells[2+j].innerText);
+  }
+  localStorage.setItem('attendanceData',JSON.stringify(attendanceData));
+  alert('Attendance saved');
+};
+
+// Results code same as previous
+function getSubjects(){return ['English','Hindi','Sanskrit/Urdu','Maths','EVS/Science','SST','Computer','GK','Rhymes','Drawing'];}
+document.getElementById('loadResults').onclick=()=>{
+  let cls=document.getElementById('resClass').value;
+  let sec=document.getElementById('resSection').value;
+  let cont=document.getElementById('resultsGrid');
+  cont.innerHTML='';
+  if(!attendanceData[cls]||!attendanceData[cls][sec])return alert('No students found');
+  let students=Object.keys(attendanceData[cls][sec]).filter(k=>k.includes('_name'));
+  if(!students.length)return alert('No students');
+  let table=document.createElement('table');
+  let subs=getSubjects();
+  let head=table.createTHead().insertRow();
+  head.innerHTML='<th>Roll</th><th>Name</th>'+subs.map(s=>`<th>${s}</th>`).join('')+'<th>Total</th><th>%</th><th>Rank</th>';
+  let body=table.createTBody();
+  if(!attendanceData[cls][sec].marks)attendanceData[cls][sec].marks={};
+  students.forEach((s,i)=>{
+    let name=attendanceData[cls][sec][s];
+    let r=body.insertRow();
+    r.insertCell().innerText=i+1;
+    r.insertCell().innerText=name;
+    subs.forEach(sub=>{
+      let c=r.insertCell();
+      c.contentEditable=true;
+      c.innerText=attendanceData[cls][sec].marks[name+'_'+sub]||'';
+      c.oninput=()=>calcRow(r,subs);
+    });
+    r.insertCell().innerText='';
+    r.insertCell().innerText='';
+    r.insertCell().innerText='';
+  });
+  cont.appendChild(table);
+};
+
+function calcRow(r,subs){
+  let t=0; subs.forEach((_,i)=>t+=parseFloat(r.cells[2+i].innerText)||0);
+  let p=(t/(subs.length*100)*100).toFixed(2);
+  r.cells[2+subs.length].innerText=t;
+  r.cells[3+subs.length].innerText=p+'%';
+  updateRanks(subs);
+}
+
+function updateRanks(subs){
+  let t=document.querySelector('#resultsGrid table'); if(!t)return;
+  let b=t.tBodies[0]; let arr=[];
+  for(let i=0;i<b.rows.length;i++){
+    let tr=b.rows[i];
+    let tot=parseFloat(tr.cells[2+subs.length].innerText)||0;
+    arr.push({n:tr.cells[1].innerText,tot});
+  }
+  arr.sort((a,b)=>b.tot-a.tot);
+  for(let i=0;i<b.rows.length;i++){
+    let tr=b.rows[i];
+    let rank=arr.findIndex(x=>x.n===tr.cells[1].innerText)+1;
+    tr.cells[4+subs.length].innerText=rank;
+  }
+}
+
+document.getElementById('saveResults').onclick=()=>{
+  let cls=document.getElementById('resClass').value;
+  let sec=document.getElementById('resSection').value;
+  let t=document.querySelector('#resultsGrid table'); if(!t)return alert('Nothing to save');
+  let subs=getSubjects(); let b=t.tBodies[0];
+  if(!attendanceData[cls][sec].marks)attendanceData[cls][sec].marks={};
+  for(let i=0;i<b.rows.length;i++){
+    let tr=b.rows[i]; let name=tr.cells[1].innerText;
+    subs.forEach((s,j)=>attendanceData[cls][sec].marks[name+'_'+s]=parseFloat(tr.cells[2+j].innerText)||0);
+  }
+  localStorage.setItem('attendanceData',JSON.stringify(attendanceData));
+  alert('Results saved');
+};
+
+document.getElementById('printResults').onclick=()=>{
+  let t=document.querySelector('#resultsGrid table'); if(!t)return alert('Nothing to print');
+  let win=window.open('','_blank');
+  win.document.write(`<html><head><title>Results</title>
+  <style>body{font-family:sans-serif;text-align:center;}table{border-collapse:collapse;width:100%;}td,th{border:1px solid #000;padding:5px;text-align:center;}</style>
+  </head><body><h2>DECENT GLOBAL ACADEMY - Result Sheet</h2>${t.outerHTML}</body></html>`);
+  win.document.close(); win.print();
+};
+</script>
+</body>
+</html>
